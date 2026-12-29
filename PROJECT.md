@@ -92,22 +92,29 @@ The interface should be neither excessively minimal nor unnecessarily dense with
 
 The goal is to strike a balance between organization, information density, and readability.
 
-## 2.4. Logo Concept
+## 2.4. Logo and Wordmark
 
-The initial logo concept is based on a stylized eye.
+Raiseye uses a typographic wordmark built around a stylized eye. The identity does not require a separate pictorial logo or standalone icon.
 
-The symbol represents observation and monitoring, directly relating to the application's purpose.
+**Primary wordmark:**
 
-One possibility is to combine an eye design with the letter R, creating a distinctive brand symbol.
+```text
+<◉> raiseye
+```
 
-The logo should work across:
+- `<` and `>` represent the eyelids.
+- `◉` (U+25C9) represents the iris.
+- The symbol and brand name stay on one line, separated by exactly one space.
+- Use JetBrains Mono Bold where the typeface can be selected.
+- If the terminal or font does not support `◉`, use `<o>` as a fallback.
 
-- GitHub.
-- README files.
-- Documentation.
-- Release pages.
-- Application header.
-- Icons and promotional materials.
+The repository contains the following logo assets under `docs/assets/`:
+
+- `logo.svg` — primary logo asset.
+- `logo-dark.svg` — dark-background variation.
+- `logo-light.svg` — light-background variation.
+
+The wordmark must remain recognizable without color and work across GitHub, documentation, release pages, and project materials. In the terminal interface, use the text wordmark rather than relying on an external image asset.
 
 ## 2.5. Color Palette
 
@@ -1176,21 +1183,26 @@ Raiseye development should follow these principles:
 | Non-functional requirements | Documented |
 | Roadmap | Defined |
 | Name availability | Pending confirmation |
-| Final logo | Pending |
-| Public repository | Pending |
-| Implementation | Pending |
+| Wordmark and logo assets | Defined and added to the repository |
+| Visual identity documentation | Documented |
+| Overview wireframe | Created and added to the repository |
+| Local repository structure | Initialized |
+| Public repository status | Pending confirmation |
+| Rust implementation | Not started |
 
 ---
 
 # 24. Immediate Next Steps
 
 1. Confirm the availability of the Raiseye name across package registries, repositories, and trademarks.
-2. Finalize the logo.
-3. Create the public GitHub repository.
-4. Add the README, LICENSE, and initial documentation.
-5. Set up the Rust development environment.
-6. Create the initial code structure.
-7. Start Sprint 1.
+2. Review and complete the repository's initial documentation, including the README.
+3. Set up and verify the Rust development environment.
+4. Initialize the Rust package with Cargo.
+5. Add the initial application dependencies, beginning with Ratatui and Crossterm.
+6. Implement the terminal lifecycle, application state, and initial screen navigation.
+7. Verify formatting, compilation, and the initial test setup.
+
+The implementation should proceed incrementally. Create modules and files when their responsibilities are introduced rather than generating an extensive set of empty files in advance.
 
 ---
 
