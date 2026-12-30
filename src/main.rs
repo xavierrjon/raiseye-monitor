@@ -1,6 +1,7 @@
 mod app;
 mod collector;
 mod metrics;
+mod storage;
 mod terminal;
 mod ui;
 mod worker;

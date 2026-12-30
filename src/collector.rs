@@ -1,10 +1,12 @@
 use std::time::{Duration, Instant};
 
 use sysinfo::{
-    CpuRefreshKind, MINIMUM_CPU_UPDATE_INTERVAL, MemoryRefreshKind, RefreshKind, System,
+    CpuRefreshKind, DiskRefreshKind, Disks, MINIMUM_CPU_UPDATE_INTERVAL, MemoryRefreshKind,
+    RefreshKind, System,
 };
 
 use crate::metrics::{CpuCoreMetrics, CpuMetrics, MemoryMetrics, clamp_percent};
+use crate::storage::{FilesystemId, MountObservation, StorageMetrics, parse_mountinfo_identities};
 
 /// Collects system metrics using `sysinfo`.
 ///
@@ -114,6 +116,76 @@ impl<C: Fn() -> Instant> SystemCollector<C> {
             used_swap: self.system.used_swap(),
             free_swap: self.system.free_swap(),
         })
+    }
+}
+
+/// Collects storage metrics independently from CPU and memory sampling.
+///
+/// Keeping storage separate allows a slow or blocked filesystem query to delay
+/// only storage updates rather than CPU and memory updates or UI shutdown.
+pub struct StorageCollector {
+    disks: Option<Disks>,
+}
+
+impl StorageCollector {
+    pub fn new() -> Self {
+        // Storage initialization is optional so failure here never prevents
+        // CPU and memory monitoring from running.
+        Self {
+            disks: Disks::new().ok(),
+        }
+    }
+
+    /// Refreshes capacity data and returns the current storage snapshot.
+    pub fn refresh_and_metrics(&mut self) -> Option<StorageMetrics> {
+        if let Some(disks) = self.disks.as_mut() {
+            // `sysinfo` caches disk metadata between refreshes and reconciles
+            // the mount list; asking only for storage refreshes capacity and
+            // usage without collecting per-disk I/O statistics every second.
+            disks.refresh_specifics(true, DiskRefreshKind::nothing().with_storage());
+        }
+
+        self.storage_metrics()
+    }
+
+    fn storage_metrics(&self) -> Option<StorageMetrics> {
+        let disks = self.disks.as_ref()?;
+        // Mountinfo's major:minor pair identifies the mounted filesystem. This
+        // is more reliable than `disk.id()` (`st_dev`) for filesystems such as
+        // Btrfs, whose subvolumes report different `st_dev` values.
+        let mount_identities = read_mountinfo_identities();
+        let mounts = disks.iter().map(|disk| {
+            let mount_point = disk.mount_point().to_string_lossy().into_owned();
+            let filesystem_id = mount_identities
+                .get(&mount_point)
+                .copied()
+                .or_else(|| disk.id().map(FilesystemId::Device));
+
+            MountObservation {
+                device: disk.name().to_string_lossy().into_owned(),
+                mount_point,
+                file_system: disk.file_system().to_string_lossy().into_owned(),
+                total_bytes: disk.total_space(),
+                available_bytes: disk.available_space(),
+                filesystem_id,
+                is_removable: disk.is_removable(),
+            }
+        });
+
+        Some(StorageMetrics::from_mounts(mounts))
+    }
+}
+
+impl Default for StorageCollector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+fn read_mountinfo_identities() -> std::collections::HashMap<String, FilesystemId> {
+    match std::fs::read("/proc/self/mountinfo") {
+        Ok(content) => parse_mountinfo_identities(&String::from_utf8_lossy(&content)),
+        Err(_) => std::collections::HashMap::new(),
     }
 }
 

@@ -1,3 +1,5 @@
+use crate::storage::StorageMetrics;
+
 /// CPU metrics collected from the system.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CpuMetrics {
@@ -48,6 +50,7 @@ pub struct MemoryMetrics {
 pub struct MetricsSnapshot {
     pub cpu: Option<CpuMetrics>,
     pub memory: Option<MemoryMetrics>,
+    pub storage: Option<StorageMetrics>,
 }
 
 /// Health status derived from a usage percentage.
@@ -211,6 +214,10 @@ mod tests {
         assert_eq!(format_bytes(1024 * 1024), "1.0 MiB");
         assert_eq!(format_bytes(7_735_749_632), "7.2 GiB");
         assert_eq!(format_bytes(16 * 1024 * 1024 * 1024), "16.0 GiB");
+        assert_eq!(format_bytes(1024_u64.pow(4)), "1.0 TiB");
+        assert_eq!(format_bytes(1024_u64.pow(5)), "1.0 PiB");
+        assert_eq!(format_bytes(1), "1 B");
+        assert_eq!(format_bytes(512), "512 B");
     }
 
     #[test]
