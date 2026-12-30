@@ -102,6 +102,7 @@ impl StorageMetrics {
 
     /// Returns the filesystems shown in the Overview summary: `/`, `/home`,
     /// and `/boot` when present and independently mounted.
+    #[allow(dead_code)]
     pub fn overview_filesystems(&self) -> Vec<&FilesystemMetrics> {
         const OVERVIEW_MOUNTS: [&str; 3] = ["/", "/home", "/boot"];
 
